@@ -1,0 +1,14 @@
+.andrea-emoji-picker { spacing: 7px; padding: 2px; min-width: 366px; }
+.andrea-emoji-row { spacing: 5px; }
+.andrea-emoji-grid { spacing: 4px; padding: 4px 0; }
+.andrea-emoji-search { border-radius: 8px; padding: 7px 10px; }
+.andrea-emoji-cell { min-width: 37px; min-height: 36px; border-radius: 7px; border: 2px solid transparent; font-family: "Noto Color Emoji"; font-size: 23px; }
+.andrea-emoji-cell:hover { background-color: rgba(255,255,255,0.12); }
+.andrea-emoji-cell:focus { background-color: rgba(53,132,228,0.36); border-color: #8ab9ff; }
+.andrea-emoji-category, .andrea-emoji-control { border-radius: 6px; padding: 5px 8px; background-color: rgba(255,255,255,0.07); }
+.andrea-emoji-category:checked, .andrea-emoji-category:focus, .andrea-emoji-control:focus { background-color: rgba(53,132,228,0.5); }
+.andrea-emoji-category:hover, .andrea-emoji-control:hover { background-color: rgba(255,255,255,0.18); }
+.andrea-emoji-control:insensitive { opacity: 0.4; }
+.andrea-emoji-name { font-weight: bold; }
+.andrea-emoji-empty { padding: 20px; }
+.andrea-emoji-hint { color: #b6b6b6; font-size: 11pt; }
