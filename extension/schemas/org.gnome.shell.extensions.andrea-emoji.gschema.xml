@@ -3,6 +3,8 @@
   <schema id="org.gnome.shell.extensions.andrea-emoji" path="/org/gnome/shell/extensions/andrea-emoji/">
     <key name="toggle-picker" type="as"><default>['&lt;Alt&gt;e']</default><summary>Open the emoji picker</summary></key>
     <key name="default-category" type="s"><default>'all'</default><summary>Category to open by default</summary></key>
+    <key name="auto-insert" type="b"><default>true</default><summary>Insert into the active window, using a protected clipboard paste if necessary</summary></key>
+    <key name="emoji-usage" type="a{su}"><default>{}</default><summary>Local emoji copy counts</summary></key>
     <key name="recent-emojis" type="as"><default>[]</default><summary>Recently copied emojis</summary></key>
   </schema>
 </schemalist>

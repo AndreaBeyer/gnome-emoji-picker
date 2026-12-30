@@ -14,6 +14,10 @@ function convert(value) {
 export default class EmojiPickerPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
+        for (const key of ['toggle-picker', 'default-category', 'auto-insert']) {
+            if (!settings.settings_schema.has_key(key))
+                throw new Error('Emoji Picker: missing settings key ' + key + '; reinstall and log in again');
+        }
         const page = new Adw.PreferencesPage({title: 'Emojis', icon_name: 'face-smile-symbolic'});
         const group = new Adw.PreferencesGroup({title: 'Raccourci clavier',
             description: 'Saisis par exemple Alt+E, Ctrl+Alt+E ou Super+period puis applique. Évite les raccourcis déjà utilisés.'});
@@ -52,6 +56,13 @@ export default class EmojiPickerPreferences extends ExtensionPreferences {
         });
         display.add(category);
         page.add(display);
+        const insertion = new Adw.PreferencesGroup({title: 'Insertion'});
+        const autoInsert = new Adw.SwitchRow({title: 'Insérer directement',
+            subtitle: 'Saisie directe si disponible, sinon collage automatique (historique CopyQ ignoré). Désactive pour copier seulement.',
+            active: settings.get_boolean('auto-insert')});
+        autoInsert.connect('notify::active', () => settings.set_boolean('auto-insert', autoInsert.active));
+        insertion.add(autoInsert);
+        page.add(insertion);
         window.add(page);
     }
 }
