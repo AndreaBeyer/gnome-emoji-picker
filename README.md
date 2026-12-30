@@ -4,7 +4,7 @@ Un sélecteur d’emojis dans la barre supérieure de GNOME 48 (Debian 13).
 - Alt+E ou clic sur le smiley pour ouvrir.
 - Flèches pour naviguer, Entrée pour copier, puis Ctrl+V dans l’application.
 - Ctrl+F pour rechercher, y compris par mots-clés français.
-- Catégories, toutes les séquences du catalogue Unicode installé et emojis récents.
+- Toutes les catégories sont affichées par défaut ; catalogue Unicode installé et emojis récents.
 - La roue dentée ouvre les préférences pour personnaliser le raccourci.
 
 ## Installer le paquet Debian
@@ -12,7 +12,7 @@ Un sélecteur d’emojis dans la barre supérieure de GNOME 48 (Debian 13).
 Télécharger le fichier .deb de la release puis :
 
 ```sh
-sudo apt install ./gnome-emoji-picker_0.1.0_all.deb
+sudo apt install ./gnome-emoji-picker_0.1.1_all.deb
 ```
 
 Si une version installée par utilisateur masque le paquet, désinstaller d'abord la version utilisateur depuis Extensions. Après installation, fermer et rouvrir la session GNOME si l'extension n'est pas encore visible, puis l'activer dans Extensions (Sélecteur d’emojis) ou avec :

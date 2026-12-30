@@ -8,7 +8,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import {CATEGORIES, COLUMNS, PAGE_SIZE, filterEmojis, nextIndex, prepare, remember} from './model.js';
+import {CATEGORIES, DEFAULT_CATEGORY, COLUMNS, PAGE_SIZE, filterEmojis, nextIndex, prepare, remember} from './model.js';
 
 const DIRECTIONS = new Map([
     [Clutter.KEY_Left, 'left'], [Clutter.KEY_Right, 'right'],
@@ -18,7 +18,7 @@ const DIRECTIONS = new Map([
 export default class EmojiPicker extends Extension {
     enable() {
         this._settings = this.getSettings();
-        this._category = 'Smileys & Emotion';
+        this._category = DEFAULT_CATEGORY;
         this._page = 0;
         this._idle = 0;
         this._entries = [];
@@ -42,7 +42,7 @@ export default class EmojiPicker extends Extension {
             if (!isOpen)
                 return;
             this._search.set_text('');
-            this._category = 'Smileys & Emotion';
+            this._category = DEFAULT_CATEGORY;
             this._page = 0;
             this._refresh();
             this._focusLater(0);

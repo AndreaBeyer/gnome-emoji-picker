@@ -1,3 +1,4 @@
+export const DEFAULT_CATEGORY = 'all';
 export const COLUMNS = 8;
 export const PAGE_SIZE = 64;
 export const CATEGORIES = [
