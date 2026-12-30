@@ -24,7 +24,7 @@ gnome-extensions enable emoji-picker@andrea.local
 Le ZIP de la release est également disponible pour une installation sans sudo :
 
 ```sh
-gnome-extensions install emoji-picker@andrea.local.zip
+gnome-extensions install emoji-picker@andrea.local-v0.1.1.zip
 ```
 
 Déconnecte-toi puis reconnecte-toi si GNOME ne reconnaît pas encore la nouvelle extension, active-la dans Extensions, puis utilise Alt+E.
