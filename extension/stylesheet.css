@@ -4,7 +4,7 @@
 .andrea-emoji-search { border-radius: 8px; padding: 7px 10px; }
 .andrea-emoji-cell { min-width: 37px; min-height: 36px; border-radius: 7px; border: 2px solid transparent; font-family: "Noto Color Emoji"; font-size: 23px; }
 .andrea-emoji-cell:hover { background-color: rgba(255,255,255,0.12); }
-.andrea-emoji-cell:focus { background-color: rgba(53,132,228,0.36); border-color: #8ab9ff; }
+.andrea-emoji-cell:focus, .andrea-emoji-cell:selected { background-color: rgba(53,132,228,0.36); border-color: #8ab9ff; }
 .andrea-emoji-category, .andrea-emoji-control { border-radius: 6px; padding: 5px 8px; background-color: rgba(255,255,255,0.07); }
 .andrea-emoji-category:checked, .andrea-emoji-category:focus, .andrea-emoji-control:focus { background-color: rgba(53,132,228,0.5); }
 .andrea-emoji-category:hover, .andrea-emoji-control:hover { background-color: rgba(255,255,255,0.18); }

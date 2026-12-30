@@ -1,5 +1,6 @@
 import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
+import {CATEGORIES, validCategory} from './model.js';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 function convert(value) {
@@ -40,6 +41,17 @@ export default class EmojiPickerPreferences extends ExtensionPreferences {
         reset.add_suffix(resetButton);
         group.add(reset);
         page.add(group);
+        const display = new Adw.PreferencesGroup({title: 'Affichage'});
+        const category = new Adw.ComboRow({title: 'Catégorie par défaut',
+            model: Gtk.StringList.new(CATEGORIES.map(([, label]) => label)),
+            selected: CATEGORIES.findIndex(([id]) => id === validCategory(settings.get_string('default-category')))});
+        category.connect('notify::selected', () => {
+            const item = CATEGORIES[category.selected];
+            if (item)
+                settings.set_string('default-category', item[0]);
+        });
+        display.add(category);
+        page.add(display);
         window.add(page);
     }
 }

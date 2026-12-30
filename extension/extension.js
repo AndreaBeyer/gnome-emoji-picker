@@ -8,7 +8,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import {CATEGORIES, DEFAULT_CATEGORY, COLUMNS, PAGE_SIZE, filterEmojis, nextIndex, prepare, remember} from './model.js';
+import {CATEGORIES, COLUMNS, PAGE_SIZE, filterEmojis, nextCategory, nextIndex, prepare, remember, validCategory} from './model.js';
 
 const DIRECTIONS = new Map([
     [Clutter.KEY_Left, 'left'], [Clutter.KEY_Right, 'right'],
@@ -18,7 +18,7 @@ const DIRECTIONS = new Map([
 export default class EmojiPicker extends Extension {
     enable() {
         this._settings = this.getSettings();
-        this._category = DEFAULT_CATEGORY;
+        this._category = validCategory(this._settings.get_string('default-category'));
         this._page = 0;
         this._idle = 0;
         this._entries = [];
@@ -42,10 +42,16 @@ export default class EmojiPicker extends Extension {
             if (!isOpen)
                 return;
             this._search.set_text('');
-            this._category = DEFAULT_CATEGORY;
+            this._category = validCategory(this._settings.get_string('default-category'));
             this._page = 0;
             this._refresh();
             this._focusLater(0);
+        });
+        // A stage-level capture handles Tab before normal focus traversal, and only while our menu is open.
+        this._stageKeyId = global.stage.connect('captured-event', (_stage, event) => {
+            if (!this._indicator?.menu.isOpen || event.type() !== Clutter.EventType.KEY_PRESS)
+                return Clutter.EVENT_PROPAGATE;
+            return this._tabKey(event);
         });
         Main.wm.addKeybinding('toggle-picker', this._settings, Meta.KeyBindingFlags.NONE,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, () => {
@@ -71,8 +77,11 @@ export default class EmojiPicker extends Extension {
         });
         this._search.connect('key-press-event', (_entry, event) => {
             const key = event.get_key_symbol();
+            if (this._tabKey(event) === Clutter.EVENT_STOP)
+                return Clutter.EVENT_STOP;
             if (key === Clutter.KEY_Down && this._buttons.length) {
-                this._buttons[0].grab_key_focus();
+                this._setSelection(0);
+                this._grid.grab_key_focus();
                 return Clutter.EVENT_STOP;
             }
             if ((key === Clutter.KEY_Return || key === Clutter.KEY_KP_Enter) && this._visible.length) {
@@ -96,19 +105,14 @@ export default class EmojiPicker extends Extension {
             const row = new St.BoxLayout({style_class: 'andrea-emoji-row', x_expand: true});
             for (const [id, label] of CATEGORIES.slice(i, i + 4)) {
                 const button = new St.Button({label, can_focus: true, x_expand: true, style_class: 'andrea-emoji-category'});
-                button.connect('clicked', () => {
-                    this._category = id;
-                    this._page = 0;
-                    this._search.set_text('');
-                    this._refresh();
-                    this._focusLater(0);
-                });
+                button.connect('clicked', () => this._selectCategory(id));
                 this._categoryButtons.push([id, button]);
                 row.add_child(button);
             }
             body.add_child(row);
         }
-        this._grid = new St.BoxLayout({vertical: true, style_class: 'andrea-emoji-grid'});
+        this._grid = new St.BoxLayout({vertical: true, style_class: 'andrea-emoji-grid', reactive: true, can_focus: true, accessible_name: 'Grille des emojis'});
+        this._grid.connect('key-press-event', (_grid, event) => this._gridKey(event, this._index));
         body.add_child(this._grid);
         this._footer = new St.BoxLayout({style_class: 'andrea-emoji-row', x_expand: true});
         this._prev = new St.Button({label: '‹', can_focus: true, style_class: 'andrea-emoji-control', accessible_name: 'Page précédente'});
@@ -123,9 +127,19 @@ export default class EmojiPicker extends Extension {
         this._selectedName = new St.Label({text: '', style_class: 'andrea-emoji-name'});
         body.add_child(this._selectedName);
         body.add_child(new St.Label({text: '↑ ↓ ← → Sélection · Entrée Copier · Ctrl+F Rechercher', style_class: 'andrea-emoji-hint'}));
+        body.add_child(new St.Label({text: 'Tab / Maj+Tab : changer de catégorie', style_class: 'andrea-emoji-hint'}));
         this._buttons = [];
         this._visible = [];
         this._refresh();
+    }
+
+    _selectCategory(id) {
+        this._category = id;
+        this._page = 0;
+        if (this._search.get_text())
+            this._search.set_text('');
+        this._refresh();
+        this._focusLater(0);
     }
 
     _refresh() {
@@ -140,15 +154,13 @@ export default class EmojiPicker extends Extension {
             const row = new St.BoxLayout({style_class: 'andrea-emoji-row', x_expand: true});
             for (let i = offset; i < Math.min(offset + COLUMNS, this._visible.length); i++) {
                 const emoji = this._visible[i];
-                const button = new St.Button({label: emoji.emoji, can_focus: true,
+                const button = new St.Button({label: emoji.emoji, can_focus: false,
                     style_class: 'andrea-emoji-cell', accessible_name: emoji.name});
                 button.connect('clicked', () => this._copy(emoji));
-                button.connect('key-focus-in', () => this._selectedName.set_text(emoji.name));
                 button.connect('notify::hover', () => {
                     if (button.hover)
                         this._selectedName.set_text(emoji.name);
                 });
-                button.connect('key-press-event', (_button, event) => this._gridKey(event, i));
                 this._buttons.push(button);
                 row.add_child(button);
             }
@@ -166,10 +178,32 @@ export default class EmojiPicker extends Extension {
         this._count.set_text(this._filtered.length ? String(this._page + 1) + ' / ' + String(this._pageCount) + ' · ' + String(this._filtered.length) + ' emojis' : '0 emoji');
         this._prev.reactive = this._page > 0;
         this._next.reactive = this._page + 1 < this._pageCount;
-        this._selectedName.set_text(this._visible[0]?.name ?? '');
+        this._index = -1;
+        this._setSelection(0);
+    }
+
+    _setSelection(index) {
+        this._buttons[this._index]?.remove_style_pseudo_class('selected');
+        this._index = this._buttons.length ? Math.max(0, Math.min(index, this._buttons.length - 1)) : -1;
+        this._buttons[this._index]?.add_style_pseudo_class('selected');
+        this._selectedName.set_text(this._visible[this._index]?.name ?? '');
+    }
+
+    _tabKey(event) {
+        const key = event.get_key_symbol();
+        if (key !== Clutter.KEY_Tab && key !== Clutter.KEY_ISO_Left_Tab && key !== Clutter.KEY_KP_Tab)
+            return Clutter.EVENT_PROPAGATE;
+        const state = event.get_state();
+        if (state & (Clutter.ModifierType.CONTROL_MASK | Clutter.ModifierType.MOD1_MASK | Clutter.ModifierType.SUPER_MASK))
+            return Clutter.EVENT_PROPAGATE;
+        const backwards = key === Clutter.KEY_ISO_Left_Tab || (state & Clutter.ModifierType.SHIFT_MASK);
+        this._selectCategory(nextCategory(this._category, backwards ? -1 : 1));
+        return Clutter.EVENT_STOP;
     }
 
     _gridKey(event, index) {
+        if (this._tabKey(event) === Clutter.EVENT_STOP)
+            return Clutter.EVENT_STOP;
         const key = event.get_key_symbol();
         const ctrl = event.get_state() & Clutter.ModifierType.CONTROL_MASK;
         if (ctrl && (key === Clutter.KEY_f || key === Clutter.KEY_F)) {
@@ -201,7 +235,7 @@ export default class EmojiPicker extends Extension {
             this._changePage(-1, PAGE_SIZE - 1);
             return Clutter.EVENT_STOP;
         }
-        this._buttons[nextIndex(index, dir, this._buttons.length)]?.grab_key_focus();
+        this._setSelection(nextIndex(index, dir, this._buttons.length));
         return Clutter.EVENT_STOP;
     }
 
@@ -220,8 +254,8 @@ export default class EmojiPicker extends Extension {
         this._idle = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             this._idle = 0;
             if (this._indicator?.menu.isOpen) {
-                const button = this._buttons[Math.min(index, this._buttons.length - 1)];
-                (button ?? this._search).grab_key_focus();
+                this._setSelection(index);
+                (this._buttons.length ? this._grid : this._search).grab_key_focus();
             }
             return GLib.SOURCE_REMOVE;
         });
@@ -237,6 +271,9 @@ export default class EmojiPicker extends Extension {
 
     disable() {
         Main.wm.removeKeybinding('toggle-picker');
+        if (this._stageKeyId)
+            global.stage.disconnect(this._stageKeyId);
+        this._stageKeyId = 0;
         if (this._idle)
             GLib.source_remove(this._idle);
         this._idle = 0;

@@ -37,3 +37,13 @@ export function nextIndex(index, direction, length) {
     const offsets = {left: -1, right: 1, up: -COLUMNS, down: COLUMNS};
     return Math.max(0, Math.min(length - 1, index + (offsets[direction] ?? 0)));
 }
+
+export function nextCategory(current, direction) {
+    const index = CATEGORIES.findIndex(([id]) => id === current);
+    const start = index < 0 ? CATEGORIES.findIndex(([id]) => id === DEFAULT_CATEGORY) : index;
+    return CATEGORIES[(start + direction + CATEGORIES.length) % CATEGORIES.length][0];
+}
+
+export function validCategory(value) {
+    return CATEGORIES.some(([id]) => id === value) ? value : DEFAULT_CATEGORY;
+}

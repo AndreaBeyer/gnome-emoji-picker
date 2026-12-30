@@ -1,1 +1,1 @@
-{"uuid":"emoji-picker@andrea.local","name":"Sélecteur d’emojis","description":"Emojis dans la barre supérieure, recherche et copie au clavier.","shell-version":["48"],"version":2,"settings-schema":"org.gnome.shell.extensions.andrea-emoji"}
+{"uuid":"emoji-picker@andrea.local","name":"Sélecteur d’emojis","description":"Emojis dans la barre supérieure, recherche et copie au clavier.","shell-version":["48"],"version":3,"settings-schema":"org.gnome.shell.extensions.andrea-emoji"}

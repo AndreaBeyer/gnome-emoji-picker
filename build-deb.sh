@@ -2,7 +2,7 @@
 set -eu
 umask 022
 cd "$(dirname "$0")"
-version=0.1.1
+version=0.1.2
 uuid=emoji-picker@andrea.local
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM

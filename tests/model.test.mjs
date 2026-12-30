@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {prepare, filterEmojis, normalize, remember, nextIndex, CATEGORIES, DEFAULT_CATEGORY} from '../extension/model.js';
+import {prepare, filterEmojis, normalize, remember, nextIndex, nextCategory, validCategory, CATEGORIES, DEFAULT_CATEGORY} from '../extension/model.js';
 const entries = prepare(JSON.parse(execFileSync('/usr/bin/python3', ['extension/emoji-data.py'], {encoding:'utf8'})));
 test('Unicode 15.1 catalogue is complete and unique', () => {
     assert.ok(entries.length >= 3700);
@@ -34,4 +34,17 @@ test('grid selects by row and clamps bounds', () => {
 test('all emojis are selected on opening', () => {
     assert.equal(DEFAULT_CATEGORY, 'all');
     assert.equal(filterEmojis(entries, DEFAULT_CATEGORY, '').length, entries.length);
+});
+
+test('Tab and Shift+Tab move in category order and wrap', () => {
+    assert.equal(nextCategory('all', 1), 'Smileys & Emotion');
+    assert.equal(nextCategory('all', -1), 'recent');
+    assert.equal(nextCategory('recent', -1), 'Component');
+    assert.equal(nextCategory('Component', 1), 'recent');
+});
+
+test('configured default category accepts recent and falls back safely', () => {
+    assert.equal(validCategory('recent'), 'recent');
+    assert.equal(validCategory('Flags'), 'Flags');
+    assert.equal(validCategory('missing'), 'all');
 });
